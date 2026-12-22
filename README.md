@@ -1,217 +1,216 @@
-# Ruas AI
+# Hybim AI
 
-A local-first chatbot: plain HTML/CSS/JS frontend, Python Flask backend, and
-[Ollama](https://ollama.com) models running on your own machine. Chat and file
-data stay in the local Ruas AI installation. New accounts use a configured
-SMTP relay to send an email verification code.
+A local-first, privacy-focused AI workspace running on your own machine. Chats, files,
+and preferences stay local; new accounts use an authenticated SMTP relay to send an email
+verification code.
 
-## Features
+## Highlights
 
-- Streaming chat with Markdown, code blocks and copy buttons
-- Four color themes (Midnight, Light, Forest and Sunset), with saved creativity and response-speed controls
-- Fast, Balanced and Deep response profiles, with context/output limits and warm model reuse for quicker follow-up replies
-- Refresh the installed Ollama model list from the sidebar after adding a model
-- Searchable, pinnable chat history grouped by date, with a compact desktop rail and keyboard-friendly mobile drawer
-- Turn numeric Markdown tables into animated bar, line or donut charts; switch between
-  original values, running totals and percentages, then save the chart as SVG
-- Two-model setup:
-  - **`llama3.2:3b`** (~2.0 GB) for fast everyday text chat
-  - **`qwen3-vl:8b`** (~6.2 GB) for images and document reading
-- Attach images (PNG/JPG/WebP/GIF/BMP/TIFF) and documents (PDF, DOCX, XLSX,
-  CSV, TXT, Markdown, code, and more)
-- Drag & drop, paste, and multi-file uploads
-- Image preview cards and document upload rows with live progress and cancel controls
-- Automatic model routing: image turns go to the vision model; text stays on
-  the fast model
-- Chat history saved in the browser (localStorage), including the last open chat, theme and model preferences, mobile
-  friendly
-- Uploads are stored locally and cleaned up automatically after 12 hours
-- Email-verified accounts with per-account chats, settings and file access
-
-## Requirements
-
-- Python 3.10+
-- [Ollama](https://ollama.com/download) running locally (`ollama serve`)
-- About 9 GB of disk space for the two models
-- A GPU is optional. On a 6 GB laptop GPU the 8B vision model partially
-  offloads to the CPU, so image answers are slower than text chat.
+- **Private on-device intelligence**:
+  - Fast local text and multimodal assistance with zero external AI calls
+  - Configurable Fast, Balanced, and Extended response profiles
+- **Built-in prompt and file screening**:
+  - Prompt Guard 2 and DeBERTa screen prompts for risk, and ModernBERT classifies attack types
+  - Pretrained Llama Guard 3 adds a content safety check through Ollama
+  - Generated answers are checked for credential and protected instruction disclosure before delivery. Reasoning stays private.
+  - Actionable safe-alternative recommendations and security risk reports
+- **Workspace dashboard**:
+  - Usage analytics, threat distribution, Block & Safe History Store (with CSV/JSON export), and a live dry-run Prompt Safety Sandbox
+- **Account-isolated workspace**:
+  - Email-verified accounts (5-minute OTP, whitespace-tolerant paste) with account-scoped profiles, settings, and uploads
+  - Light, Dark and Liquid Glass desktop themes, selected in Settings → Appearance, with a compact sidebar, reduced motion, and chat search
 
 ## Quick start (Windows)
 
-1. Install Ollama and make sure it is running.
-2. To enable signup, create a local environment file and edit it in Notepad:
+1. Configure `.env` from `.env.example` with your SMTP credentials and a stable `SECRET_KEY`.
+2. Start Ollama and use `.\pull_models.ps1` to install the chat models and the pretrained guard.
+   To install the guard by itself, run `ollama pull llama-guard3:1b`. Hybim AI uses the downloaded
+   weights directly. Set `LLAMA_GUARD_MODEL` to an empty value to disable this additional check.
+   Place the guard checkpoints under `models/guard_balanced/` or set `GUARD_MODELS_DIR` to
+   their location. The workspace uses those checkpoints when the Ollama guard is unavailable.
+   See [Guard model training](GUARD_TRAINING.md) for checkpoint setup and evaluation.
+3. Launch the server:
 
    ```powershell
-   Copy-Item env.example .env
-   notepad .env
+   .\run.bat
    ```
 
-   Enter your SMTP credentials and a stable `SECRET_KEY` in `.env`. For Gmail,
-   use an App Password with 2-Step Verification enabled. Keep `.env` private;
-   it is excluded from source control. Port 587 uses STARTTLS by default and
-   port 465 uses implicit TLS. Restart Ruas AI after editing `.env`. Without
-   SMTP settings, signup displays a setup error and existing accounts can
-   still sign in.
+4. Open <http://127.0.0.1:5000>.
 
-3. In the same PowerShell window, run `.\run.bat`. It finds Python, creates
-   `.venv`, installs dependencies, and starts the server.
-4. Pull the models (first run only). Either let `run.bat` prompt you, or run:
+## SMTP setup for signup and verification code resends
 
-   ```powershell
-   .\pull_models.ps1
-   ```
+On Windows, set the SMTP host, port, username and sender in the project’s
+gitignored `.env` using `.env.example` as a reference. Use STARTTLS on port
+587 or implicit TLS on port 465. Leave the password blank for initial setup.
+For Gmail, use a [Google app password](https://support.google.com/accounts/answer/185833)
+with 2-Step Verification enabled.
 
-   or manually:
-
-   ```powershell
-   ollama pull llama3.2:3b
-   ollama pull qwen3-vl:8b
-   ollama pull llama-guard3:1b
-   ```
-
-5. Open <http://127.0.0.1:5000>.
-
-## Manual setup
+From the project folder, run the following command in PowerShell.
 
 ```powershell
-python -m venv .venv
-.\.venv\Scripts\activate
-pip install -r requirements.txt
-python app.py
+.\.venv\Scripts\python.exe setup_smtp.py
 ```
 
-## Models
+Check the displayed server before entering the password at the hidden prompt.
+The tool authenticates without sending email and saves the password encrypted
+for your Windows account only after successful authentication. Restart HYBIM AI
+under that account. Environment variables override the values in `.env`.
 
-| Purpose | Model | Size | Notes |
-| --- | --- | --- | --- |
-| Text chat | `llama3.2:3b` | ~2.0 GB | Fast, runs well on modest hardware |
-| Images & files | `qwen3-vl:8b` | ~6.2 GB | Vision + document understanding |
+Use `setup_smtp.py --check` with the same Python interpreter to test the
+configured credentials without changing files. This also works on macOS with
+credentials supplied through the environment. Successful authentication does
+not confirm inbox delivery.
 
-> **Why not "Llama 3 2B"?** Llama 3.2 ships in 1B and 3B sizes; there is no 2B
-> build. `llama3.2:3b` is the closest match and is the model this app uses.
+## Quick start (macOS)
 
-> **Why Qwen 8B?** `qwen3-vl:8b` reads images *and* long documents, so a single
-> model covers both file and image questions. Qwen's "thinking" mode is disabled
-> by the backend for snappy replies.
+1. Install Python 3.10 or newer and start Ollama. Use the same SMTP configuration and guard checkpoints described above.
+2. In Terminal, open the project directory and download the configured models:
 
-### Routing rules
+   ```sh
+   ollama pull llama3.2:3b
+   ollama pull llama-guard3:1b
+   ollama pull qwen3-vl:4b
+   ```
 
-- Plain chat → `llama3.2:3b`
-- Any message with an image → `qwen3-vl:8b`
-- Document-only turns in Fast/Balanced → the small text model; Deep may use Qwen for longer document context
-- Choosing a specific model in the dropdown overrides the text model, but
-  images are always sent to a vision-capable model
-- If no vision model is installed, image uploads return a clear error telling
-  you which model to pull
+3. Run `sh run.command` and open <http://127.0.0.1:5000>. On first launch, the script installs the Python dependencies in `.venv-macos`.
 
-## Supported files
+## Model report
 
-| Type | Extensions |
-| --- | --- |
-| Images | `.png` `.jpg` `.jpeg` `.webp` `.gif` `.bmp` `.tif` `.tiff` |
-| Documents | `.pdf` `.docx` `.xlsx` |
-| Text / data | `.txt` `.md` `.csv` `.tsv` `.json` `.jsonl` `.xml` `.yaml` `.yml` `.log` `.sql` |
-| Code | `.py` `.js` `.ts` `.html` `.css` `.go` `.rs` `.java` `.c` `.cpp` `.cs` `.php` `.sh` `.ps1` and more |
+Open the [model report](outputs/visualizations/index.html) to follow a chat request, inspect the local classifier architectures, and compare the saved evaluation results. Regenerate the charts and report from the project root with `.\.venv\Scripts\python.exe visualize_guard_results.py --output-dir outputs\visualizations`.
 
-Limits: 20 MB per file, 4 images and 8 attachments per request, 30,000
-characters per document, ~24,000 characters of context per request.
-
-## Configuration
-
-Set environment variables before starting the server:
-
-| Variable | Default | Meaning |
-| --- | --- | --- |
-| `OLLAMA_URL` | `http://127.0.0.1:11434` | Ollama API address |
-| `TEXT_MODEL` | `llama3.2:3b` | Default text model |
-| `VISION_MODEL` | `qwen3-vl:8b` | Model for images and documents |
-| `OLLAMA_NUM_CTX` | `8192` | Context window size |
-| `OLLAMA_KEEP_ALIVE` | `10m` | How long Ollama keeps a model loaded between chats |
-| `MAX_UPLOAD_MB` | `20` | Per-file upload limit |
-| `PORT` | `5000` | Web server port |
-| `SECRET_KEY` | Random per launch | Stable Flask session and verification-code signing key |
-| `SESSION_COOKIE_SECURE` | `0` | Set to `1` when serving over HTTPS |
-| `SMTP_HOST` | — | SMTP server hostname |
-| `SMTP_PORT` | `587` | SMTP server port (`465` for implicit TLS) |
-| `SMTP_USERNAME` | — | SMTP AUTH username |
-| `SMTP_PASSWORD` | — | SMTP AUTH password or provider credential |
-| `SMTP_FROM_EMAIL` | `SMTP_USERNAME` | Sender address for verification mail |
-| `SMTP_FROM_NAME` | `Ruas AI` | Sender display name |
-| `SMTP_USE_TLS` | `1` on port 587 | Use STARTTLS; required unless SSL is enabled |
-| `SMTP_USE_SSL` | `1` on port 465 | Use implicit TLS |
-| `SMTP_TIMEOUT` | `10` | SMTP connection timeout in seconds |
-
-## API
+## API Endpoints
 
 | Method | Path | Description |
 | --- | --- | --- |
-| `GET` | `/` | Chat UI |
-| `GET` | `/login` | Sign-in page |
-| `GET` | `/signup` | Account creation and email verification page |
-| `POST` | `/api/auth/signup` | Create pending account and send verification code |
-| `POST` | `/api/auth/verify` | Verify email and sign in |
-| `POST` | `/api/auth/login` | Sign in with verified account credentials |
-| `POST` | `/api/auth/logout` | End the current session |
-| `GET` | `/api/health` | Ollama reachability check |
-| `GET` | `/api/models` | Installed models, chosen text/vision models, readiness |
-| `POST` | `/api/upload` | Upload files (`multipart/form-data`, field `files`) |
-| `POST` | `/api/chat` | Stream a chat reply as Server-Sent Events |
+| `GET` | `/` | Main chat & workspace UI |
+| `GET` | `/login`, `/signup` | Authentication & verification pages |
+| `POST` | `/api/auth/signup`, `/verify`, `/resend`, `/login`, `/logout` | Account lifecycle |
+| `GET` | `/api/health` | Engine reachability |
+| `GET` | `/api/models` | Engine status & response profile capabilities |
+| `POST` | `/api/models/unload` | Release active Ollama models from GPU memory |
+| `POST` | `/api/upload` | Upload images & documents |
+| `GET`, `PATCH`, `DELETE` | `/api/files`, `/api/files/<id>`, `/api/files/search`, `/api/files/bulk` | Account file vault listing, metadata, search, and bulk actions |
+| `GET`, `POST` | `/api/files/<id>/raw`, `/download`, `/text`, `/reocr` | File preview, download, extracted text, and Deep/Vision re-OCR |
+| `GET`, `POST`, `DELETE` | `/api/kb/status`, `/api/kb/index/<id>`, `/api/kb/remove/<id>`, `/api/kb/search` | Local hybrid TF-IDF + keyword RAG Knowledge Base |
+| `GET`, `PUT`, `DELETE`, `POST` | `/api/chats`, `/api/chats/<id>`, `/api/chats/import` | Server-persisted conversation CRUD & JSON backup import |
+| `GET`, `POST`, `DELETE` | `/api/prompts`, `/api/personas` | Account-scoped saved prompt templates & custom personas |
+| `POST` | `/api/chat` | Stream chat responses (SSE) with real-time safety screening |
+| `GET` | `/api/stats` | Workspace usage counters (chats, files, interactions, uptime) |
+| `GET` | `/api/guard/status` | Workspace safety readiness and screening counts |
+| `DELETE` | `/api/guard/logs` | Clear account screening history |
+| `POST` | `/api/guard/test` | Dry-run prompt & file safety sandbox |
+| `GET`, `DELETE` | `/api/dashboard/metrics`, `/api/dashboard/history/export`, `/api/dashboard/history/<id>` | Workspace analytics, CSV/JSON history export, and record deletion |
+| `GET`, `POST` | `/api/settings`, `/api/profile` | Account-scoped workspace settings & profile |
+## Security evaluation update
 
-Workspace APIs require a signed-in session and same-session CSRF token. Passwords
-are stored as password hashes. Accounts and per-user settings are stored in
-`ruas_auth.sqlite3`; account uploads are tagged to their owner. Chats and profile
-preferences are stored in browser storage scoped to the signed-in account.
+Open Dashboard and expand **Model performance** to inspect historical labeled tests. Select a model to inspect its confusion matrix. Export downloads the report as JSON. Missing reports are shown with dashes. These tests use different label spaces. Their accuracy cannot be compared directly. The live dashboard counts operational decisions and does not establish correctness.
 
-`POST /api/chat` body:
+### Architecture
 
-```json
-{
-  "model": "auto",
-  "performance_profile": "fast",
-  "messages": [
-    {
-      "role": "user",
-      "content": "Summarise this file",
-      "attachments": [{ "id": "<upload id>" }]
-    }
-  ],
-  "temperature": 0.7
-}
+```mermaid
+flowchart TD
+  A[Session and CSRF checks] --> B[Text normalization and source isolation]
+  B --> C{Structural rule match}
+  C -->|Yes| H[Block and assign severity and target]
+  C -->|No| D[Prompt Guard 2 and DeBERTa v3 small]
+  D --> E{Calibrated binary risk and disagreement}
+  E -->|Context required| F[ModernBERT attack classification]
+  E -->|Low risk| J[Decision policy]
+  F --> G[Llama Guard 3 policy check when enabled]
+  G --> J
+  J -->|Harmful| H
+  J -->|Allowed| K[Generate and validate answer]
+  H --> L[Incident history]
+  K --> L
 ```
 
-`temperature` is optional and defaults to `0.7`; the UI exposes it as a saved
-creativity slider from `0.0` (more focused) to `1.5` (more varied).
-`performance_profile` is optional and defaults to `fast`. `fast` uses at most
-4,096 context tokens and generates up to 384 tokens; `balanced` uses up to
-6,144 context tokens and 768 output tokens; `deep` uses up to 8,192 context
-tokens and 1,536 output tokens. `OLLAMA_NUM_CTX` caps the context for every
-profile. The model stays loaded for `OLLAMA_KEEP_ALIVE` to reduce reload delays.
+### Local setup and reproduction
 
-## Troubleshooting
+Keep the existing checkpoints under models/guard_balanced and existing Ollama installation. The source archive omits credentials, accounts, uploads, model weights and datasets. Use the existing local configuration or provision a fresh environment from .env.example. In Windows PowerShell run the following from the project root.
 
-- **"Ollama is not reachable"** — start Ollama (`ollama serve`) and check
-  `OLLAMA_URL`.
-- **"Model is not installed"** — run `ollama pull llama3.2:3b` and/or
-  `ollama pull qwen3-vl:8b`.
-- **Out of memory / very slow image answers** — close other apps, lower
-  `OLLAMA_NUM_CTX`, or use a smaller vision model.
-- **Upload rejected** — check the extension and the 20 MB limit.
-- **Model list looks stale** — refresh the page; the dropdown is rebuilt from
-  `/api/models`.
-
-## Project layout
-
+```powershell
+py -3.11 -m venv .venv
+.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+.venv\Scripts\python.exe -m playwright install chromium
+.venv\Scripts\python.exe -m unittest discover -v
+.venv\Scripts\python.exe scripts/audit_a11y.py --out outputs/layout.json
+.venv\Scripts\python.exe scripts/check_guard_sample.py after
+.venv\Scripts\python.exe app.py
 ```
-app.py               Flask backend: auth, SMTP verification, uploads, Ollama proxy
-templates/index.html Main workspace markup
-templates/auth.html  Login, signup and email verification screens
-static/css/style.css Shared app styling
-static/css/auth.css  Login/signup styling
-static/js/app.js     Workspace logic and account-scoped browser storage
-static/js/auth.js    Sign-in, signup and verification flow
-ruas_auth.sqlite3    Local accounts and per-account settings (created at runtime)
-requirements.txt     Python dependencies
-run.bat              One-click Windows launcher
-pull_models.ps1      Downloads the chat and vision models
-uploads/             Local attachment store (auto-cleaned)
+
+For the paired diagnostic place the original guard_pipeline.py at __pycache__/before.py before running the sample script with the before argument. Both runs require the existing isolated dataset. Output contains hashes, timings and decisions only. Never tune thresholds against test labels. Preserve split provenance and review overlap before publication.
+
+### Desktop security review
+
+See [the implementation and verification report](External/platform-review/PLATFORM_AUDIT.md), the [three-theme desktop screenshots](External/ui-review/), and the [verified source backup](External/platform-review/before.zip). The backup contains source and tests. It excludes account databases, uploads, credentials, model weights and datasets.
+
+## CI/CD Pipeline
+
+Hybim AI uses GitHub Actions for continuous integration and deployment:
+
+### Automated Checks (on every PR)
+- **Linting**: Ruff (replaces Black, isort, flake8)
+- **Type Checking**: MyPy
+- **Security Scan**: Bandit, Safety, pip-audit
+- **Unit Tests**: Guard pipeline, auth, analytics APIs
+- **UI Verification**: `verify_appearance.py`, `glass_check.py`
+- **Accessibility Audit**: WCAG 2.1 AA compliance (`audit_a11y.py`)
+
+### Automated Dependency Updates
+- **Dependabot**: Weekly updates for pip, Docker, GitHub Actions
+- **Security PRs**: Auto-created for vulnerable dependencies
+- **Grouped Updates**: Minor/patch grouped, security separate
+
+### Release Process
+1. **Tag Release**: `git tag v1.2.3 && git push origin v1.2.3`
+2. **GitHub Actions**:
+   - Full test suite
+   - Build & test Docker image
+   - Create GitHub Release with auto-generated notes
+   - Publish to PyPI (stable releases)
+   - Push Docker images to GHCR/Docker Hub
+3. **Deploy**: Manual approval for staging → production
+
+### Local CI Simulation
+```bash
+# Run all checks locally
+ruff check . --fix
+ruff format .
+mypy app.py guard_pipeline.py analytics_service.py --ignore-missing-imports
+python -m pytest test_guard_inference.py test_auth_and_security.py test_analytics_api.py -v
+python tests/verify_appearance.py
+python tests/glass_check.py
+python scripts/audit_a11y.py --label local
 ```
+
+### Code Quality Standards
+- **Formatter**: Ruff (100 char line length)
+- **Type Checking**: MyPy (gradual, strict optional)
+- **Security**: Bandit + Safety + pip-audit
+- **Commit Messages**: Conventional Commits (`feat:`, `fix:`, `docs:`, etc.)
+
+### Branch Protection
+- **main**: Requires PR, 1+ approvals, all checks pass
+- **develop**: Requires PR, all checks pass
+- **No force push** to protected branches
+
+### Security
+- **Secrets**: Never commit (use GitHub Secrets)
+- **Dependencies**: Weekly scans via Dependabot
+- **Static Analysis**: Bandit on every PR
+- **Vulnerability Scans**: Safety + pip-audit weekly
+
+### Release Workflow
+1. Create PR → all checks pass → merge to main
+2. Create tag: `git tag v1.2.3 && git push origin v1.2.3`
+3. GitHub Actions auto-creates release with:
+   - Changelog from commits
+   - Docker images (GHCR + Docker Hub)
+   - PyPI package (stable releases only)
+   - SBOM generation
+
+---
+
+### Desktop security review
+
+See [the implementation and verification report](External/platform-review/PLATFORM_AUDIT.md), the [three-theme desktop screenshots](External/ui-review/), and the [verified source backup](External/platform-review/before.zip). The backup contains source and tests. It excludes account databases, uploads, credentials, model weights and datasets.

@@ -1,4 +1,4 @@
-# Pull the chat and vision models used by Ruas AI.
+# Pull the local Ollama models used by Hybim AI for chat and content screening.
 $ErrorActionPreference = "Stop"
 
 $ollama = Get-Command ollama -ErrorAction SilentlyContinue
@@ -18,10 +18,15 @@ if (-not $ollamaPath) {
 }
 
 Write-Host "Using $ollamaPath" -ForegroundColor Cyan
-Write-Host "Pulling llama3.2:3b (fast text model)..." -ForegroundColor Cyan
+Write-Host "Pulling qwen3-vl:4b (flowchart vision model)..." -ForegroundColor Cyan
+& $ollamaPath pull qwen3-vl:4b
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+Write-Host "Pulling llama-guard3:1b (pretrained content safety model)..." -ForegroundColor Cyan
+& $ollamaPath pull llama-guard3:1b
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+Write-Host "Pulling llama3.2:3b (optional lightweight text fallback model)..." -ForegroundColor Cyan
 & $ollamaPath pull llama3.2:3b
-Write-Host "Pulling qwen3-vl:8b (vision model for images and files)..." -ForegroundColor Cyan
-& $ollamaPath pull qwen3-vl:8b
+if ($LASTEXITCODE -ne 0) { throw "Failed to pull llama3.2:3b (exit code $LASTEXITCODE)" }
 
 Write-Host ""
 Write-Host "Done. Installed models:" -ForegroundColor Green

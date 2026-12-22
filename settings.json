@@ -1,9 +1,22 @@
 {
   "sidebar": "default",
   "reduceMotion": false,
-  "theme": "dark",
-  "defaultModel": "qwen3-vl:8b",
-  "performance": "fast",
+  "theme": "auto",
+  "defaultModel": "qwen3.5:4b",
+  "performance": "balanced",
+  "thinking": "auto",
   "temperature": 0.7,
-  "maxUpload": 20
+  "maxUpload": 100,
+  "systemPrompt": "",
+  "nlpPreprocessing": true,
+  "stripHtmlTags": true,
+  "guardEnabled": true,
+  "guardPromptGuard2": true,
+  "guardDebertaV3": true,
+  "guardModernBert": true,
+  "guardSensitivity": "balanced",
+  "blockHarmfulPrompts": true,
+  "recommendMitigation": true,
+  "generateRiskReport": true,
+  "loggingMonitoring": true
 }

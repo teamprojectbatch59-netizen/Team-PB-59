@@ -1,0 +1,18 @@
+{
+  "chunk_target_tokens": 700,
+  "chunk_min_tokens": 200,
+  "chunk_max_tokens": 850,
+  "chunk_overlap_tokens": 100,
+  "top_k": 8,
+  "per_file_top_k": 4,
+  "rrf_k": 60,
+  "model_context_tokens": 12288,
+  "full_context_ratio": 0.60,
+  "max_attached_files": 12,
+  "max_chunks_per_file": 240,
+  "embedding_model": "BAAI/bge-small-en-v1.5",
+  "reranker_model": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+  "use_local_embeddings_if_available": true,
+  "use_reranker_if_available": true,
+  "map_reduce_threshold_tokens": 18000
+}

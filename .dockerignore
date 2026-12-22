@@ -1,0 +1,155 @@
+# Docker ignore for Hybim AI
+
+# Git
+.git
+.gitignore
+.github
+
+# Python
+.venv
+.venv-*
+__pycache__
+*.py[cod]
+*.pyo
+*.pyd
+*.egg-info
+dist/
+build/
+.eggs/
+*.egg
+*.whl
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.tox/
+.nox/
+.coverage
+.coverage.*
+htmlcov/
+.nox/
+.eggs/
+
+# IDE/Editor
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Environment & Secrets
+.env
+.env.*
+.env.local
+.env.*.local
+*.key
+*.pem
+*.crt
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.truststore
+*.p8
+*.asc
+*.gpg
+*.pgp
+
+# Database
+*.sqlite3
+*.sqlite3-*
+*.sqlite3-shm
+*.sqlite3-wal
+*.db
+*.db-*
+*.db-shm
+*.db-wal
+
+# Logs
+*.log
+*.log.*
+logs/
+
+# Data & Models (too large for image)
+data/
+uploads/
+models/
+learning/
+outputs/
+External/
+
+# Documentation & Tests
+docs/
+tests/
+scripts/
+*.md
+!README.md
+!CHANGES_SUMMARY.md
+!AUDIT_REPORT.md
+!GUARD_TRAINING.md
+
+# Deployment
+deploy/
+*.sh
+*.bat
+*.ps1
+Dockerfile*
+docker-compose*.yml
+*.service
+nginx.conf
+prometheus.yml
+
+# CI/CD
+.github/
+.gitlab-ci.yml
+.gitlab/
+Jenkinsfile
+.azure-pipelines.yml
+.travis.yml
+.circleci/
+
+# Monitoring
+prometheus/
+grafana/
+*.json
+*.yaml
+*.yml
+!package.json
+!package-lock.json
+
+# Backup
+backups/
+*.bak
+*.backup
+*.tmp
+*.temp
+
+# Cache
+.cache/
+.cache/*
+node_modules/
+*.pnp
+.pnp.js
+.yarn/
+*.tsbuildinfo
+.eslintcache
+.stylelintcache
+.prettierrc*
+.stylelintrc*
+
+# Misc
+*.tar.gz
+*.tar.bz2
+*.tar.xz
+*.zip
+*.rar
+*.7z
+*.tgz
+*.iso
+*.img
+*.vmdk
+*.qcow2
+*.ova
+*.vdi
+*.vhd
+*.vhdx
